@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vishu's Birthday Surprise</title>
+  
+  <link rel="icon" type="image/png" href="pichu.png">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #fdfaf6;
+      --bg-card: #ffffff;
+      --text-primary: #3a3a3a;
+      --text-secondary: #5c5c5c;
+      --accent-primary: #a3b18a;
+      --border-color: #e0e0e0;
+      --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --scratch-color: #ced4da; /* Gray */
+      --header-bg: #89cff0; /* Light Blue */
+      --header-text: #ffffff; /* White */
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #121212;
+      --bg-card: #1e1e1e;
+      --text-primary: #e0e0e0;
+      --text-secondary: #b0b0b0;
+      --accent-primary: #fca311;
+      --border-color: #2c2c2c;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      --shadow-hover: 0 10px 40px rgba(0, 0, 0, 0.4);
+      --scratch-color: #001f3f; /* Navy Blue */
+      --header-bg: #4682B4; /* Steel Blue for dark mode */
+      --header-text: #ffffff; /* White */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.4s ease, color 0.4s ease;
+      overflow-x: hidden;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1003;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 30px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow);
+    }
+    .theme-toggle:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .video-intro {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1001;
+      transition: opacity 0.7s ease-in-out;
+      cursor: pointer;
+    }
+    .video-intro.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .video-intro video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    
+    .play-prompt {
+      position: absolute;
+      color: white;
+      text-align: center;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 700;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+      transition: opacity 0.5s ease;
+      padding: 0 15px;
+    }
+    .play-prompt span {
+      display: block;
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      margin-top: 10px;
+      font-weight: 300;
+    }
+    .skip-button {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 12px 24px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      color: white;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    .skip-button:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .main-content {
+      opacity: 0;
+      transition: opacity 0.7s ease-in;
+    }
+    .main-content.visible {
+      opacity: 1;
+    }
+
+    header {
+      background-color: var(--header-bg);
+      color: var(--header-text);
+      padding: 80px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: background-color 0.4s ease, padding 0.3s ease;
+    }
+    header h1 {
+      font-size: clamp(2.5rem, 6vw, 3.5rem);
+      font-weight: 700;
+      color: var(--header-text);
+    }
+
+    .gift-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      padding: 60px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+      transition: padding 0.3s ease, gap 0.3s ease;
+    }
+
+    .gift-card {
+      position: relative;
+      background: var(--bg-card);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid var(--border-color);
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .gift-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .gift-card img {
+      width: 100%;
+      height: calc(100% - 70px);
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .gift-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .gift-card p {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--text-primary);
+      text-align: center;
+      padding: 20px 15px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .scratch-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      z-index: 2;
+      border-radius: 16px;
+      transition: opacity 0.5s ease;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1001;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      animation: fadeInModal 0.3s ease;
+      overflow-y: auto;
+    }
+    @keyframes fadeInModal { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-content {
+      background: var(--bg-card);
+      margin: 5% auto;
+      padding: 40px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      position: relative;
+      box-shadow: var(--shadow-hover);
+      animation: slideIn 0.4s ease;
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes slideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-content img {
+      width: 100%;
+      max-width: 250px;
+      height: 250px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      box-shadow: var(--shadow);
+    }
+    
+    #videoModal .modal-content video,
+    #rickrollModal .modal-content video {
+        width: 100%;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+    
+    #videoModal .modal-content,
+    #rickrollModal .modal-content {
+      aspect-ratio: auto;
+    }
+
+    .modal-content h2 {
+      color: var(--accent-primary);
+      margin-bottom: 20px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .modal-content .message {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      margin-bottom: 25px;
+      font-weight: 300;
+    }
+
+    .close {
+      position: absolute;
+      right: 15px;
+      top: 15px;
+      color: var(--text-secondary);
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 36px;
+      height: 36px;
+      line-height: 36px;
+      text-align: center;
+    }
+    .close:hover {
+      color: var(--accent-primary);
+      transform: rotate(90deg);
+    }
+    
+    .thank-you-button, .next-button {
+        display: block;
+        width: fit-content;
+        margin: 20px auto 60px auto;
+        padding: 15px 35px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--header-text);
+        background-color: var(--accent-primary);
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        transition: all 0.3s ease;
+    }
+    .thank-you-button:hover, .next-button:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+    
+    .next-button {
+        margin-bottom: 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* --- Falling Hearts Animation --- */
+    .hearts-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden;
+    }
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: #ff4d4d;
+      opacity: 0.6;
+      transform: rotate(-45deg);
+      animation: fall 15s infinite linear;
+    }
+    .heart::before,
+    .heart::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: #ff4d4d;
+      border-radius: 50%;
+    }
+    .heart::before { top: -10px; left: 0; }
+    .heart::after { top: 0; left: 10px; }
+    @keyframes fall {
+      0% { top: -10%; transform: rotate(-45deg) rotate(0deg); }
+      100% { top: 110%; transform: rotate(-45deg) rotate(720deg); }
+    }
+
+    /* --- Reasons I Love You Section --- */
+    .reasons-section {
+      padding: 60px 20px;
+      background-color: var(--bg-card);
+      text-align: center;
+      border-top: 1px solid var(--border-color);
+    }
+    .reasons-section h2 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      color: var(--accent-primary);
+      margin-bottom: 40px;
+    }
+    .reasons-list {
+      list-style: none;
+      padding: 0;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .reasons-list li {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      background: var(--bg-primary);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+    .reasons-list li.visible {
+      opacity: 1;
+    }
+
+    /* --- Responsive Design --- */
+    @media (max-width: 768px) {
+      header { padding: 60px 20px; }
+      .gift-section {
+        padding: 40px 15px;
+        gap: 20px;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+    }
+    @media (max-width: 480px) {
+      body { font-size: 15px; }
+      header { padding: 50px 15px; }
+      .gift-section { padding: 30px 10px; }
+      .theme-toggle {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        top: 15px;
+        right: 15px;
+      }
+      .modal-content {
+        padding: 30px 20px;
+        margin: 10% auto;
+      }
+      .modal-content h2 { font-size: 1.4rem; }
+      .modal-content .message { font-size: 0.95rem; }
+      .thank-you-button, .next-button {
+        padding: 12px 30px;
+        font-size: 1rem;
+      }
+      .thank-you-button { margin-bottom: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-container" id="heartsContainer"></div>
+
+  <button class="theme-toggle" id="themeToggle">🌙</button>
+
+  <div class="video-intro" id="videoIntro">
+    <video id="birthdayVideo" playsinline muted>
+      <source src="birthday_video.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <div class="play-prompt" id="playPrompt">
+      Click to Begin
+      <span>(Turn up the volume!)</span>
+    </div>
+    <button class="skip-button" id="skipBtn">Skip</button>
+  </div>
+
+  <div class="main-content" id="mainContent">
+    <header>
+      <h1>Happy Birthday Vishu! 🐙</h1>
+    </header>
+
+    <section class="gift-section">
+      </section>
+
+    <section class="reasons-section">
+      <h2>A Few Reasons Why You're My Everything...</h2>
+      <ul class="reasons-list">
+        <li>I love you? I don't, ewwwww</li>
+        <li>It's just a fling, just a thing okay; don't get your hopes up bhondu.</li>
+        <li>Can't think of anything. Uhmmmm?</li>
+        <li>Because of the way you laugh at my silly jokes.</li>
+        <li>Because you always know how to make me feel better.</li>
+        <li>Because every moment with you feels like an adventure.</li>
+        <li>Because you're the kindest person I've ever met.</li>
+        <li>Because you're you. And I love you.</li>
+      </ul>
+    </section>
+
+    <button class="thank-you-button" id="thankYouBtn">A Special Thank You ❤️</button>
+
+    <footer>Made with love for my baby's special day 💕</footer>
+  </div>
+
+  <div id="giftModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <img id="modalImage" src="" alt="" style="display: none;">
+      <div id="giftMessageContainer">
+        <h2 id="modalTitle"></h2>
+        <div id="modalMessage" class="message"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="videoModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <video id="thankYouVideo" controls>
+          <source src="birthday_baby.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+      </video>
+      <button class="next-button" id="nextPucchiBtn" style="display: none;">Next ❤️</button>
+    </div>
+  </div>
+
+  <div class="video-intro hidden" id="pucchiIntro">
+    <video id="pucchiVideo" playsinline muted>
+      <source src="pucchi.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <div class="play-prompt" id="pucchiPlayPrompt">
+      Click for one last surprise
+      <span>(Volume up!)</span>
+    </div>
+    <button class="skip-button" id="skipPucchiBtn">Skip</button>
+  </div>
+
+  <div id="rickrollModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <div id="secretInitialMessage">
+        <h2>Top Secret</h2>
+        <p class="message">This isn’t a rickroll I swear. Okay maybe.</p>
+      </div>
+      <video id="rickrollVideo" width="100%" playsinline muted controls style="display: none;">
+        <source src="rickroll.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+      <div id="qrCodeContainer" style="display: none;">
+        <h2>Muehehehehe!</h2>
+        <p class="message">Sorry but this is not another Rickroll istg - It leads to something made just for you.</p>
+        <img id="qrImage" src="playlist_qr.jpg" alt="Playlist QR Code" style="width: 100%; max-width: 250px; border-radius: 12px; margin-top: 15px; box-shadow: var(--shadow);">
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // --- DATA ---
+      const gifts = [
+        { id: 'flowers', name: '1. Your Flowers', message: "Your random flower guy has nothing on me. These are still not as pretty as your face though, also do remember this that I'll always love you till these flowers die. 🌺🌻" },
+        { id: 'pikachu_lamp', name: '2. Your Pikachu Lamp', message: "ik Your inner 10-year-old is screaming rn so heres a chotu version of me; a pikachu from pichu. 💡✨" },
+        { id: 'stickers', name: '3. Your Stickers', message: "More stickers for the Hottie owner who thinks every surface is a canvas. Don’t stick them on me. 🌈✨" },
+        { id: 'playlist_qr', name: '4. Your Top Secret', message: "This isn’t a rickroll I swear. Okay maybe. Scan it anyway, mister genius. 📱✨" },
+        { id: 'fit', name: '5. Your Fit', message: "This one’s purely selfish – you in this is like... unfair levels of hot. 💫" },
+        { id: 'jewellery', name: '6. Your Jewellery', message: "Calm down, not old money level yet, but it’ll make you look like you own a yacht. 💎❤️" },
+        { id: 'perfume', name: '7. Your Perfume', message: "Every spritz is a reminder you smell better than my entire playlist sounds. 🌸💕" },
+        { id: 'fidget_spinner', name: '8. Your Fidget Spinner', message: "For when your buddhu dimaag needs distraction because I’m too far to bully you. 🌀💙" },
+        { id: 'keychain', name: '9.Your Keychains', message: "Tiny you to keep on your bike keys. Drive slow or I’ll personally break Hottie’s brakes. 🗝️🍀" },
+        { id: 'pokeball', name: '10. Your Pokeballs', message: "Gotta catch ‘em all, but my favorite catch will always be your goofy self. ⚾❤️" },
+        { id: 'hot_wheels', name: '11. Your Hot Wheels', message: "For the guy who loves speed more than food sometimes. Don’t race these against Hottie pls. 🏎️💨" },
+        { id: 'lego_ironman', name: '12. Your Lego Iron Man', message: "Piece by piece, just like how you build code that makes me proud (and slightly jealous). 🧱🏗️" },
+        { id: 'comic', name: '13. Your Comic', message: "For the superhero in my life! You're stronger than any character in these pages (just not spiderman, ok?). 🦸‍♀️⚡" },
+        { id: 'letters', name: '14. Letters for the future Vishu', message: "S.O.S - Connection Establised! When I can’t talk for 12 hours straight, these will do the job. Read them like you read my face – carefully. 📝🤗" },
+        { id: 'snorlax', name: '15. You', message: "This is you when you are sleeping okay? so i thought id just send you a mini you for a mini me 😴💙" },
+        { id: 'chocominis', name: '16. Your Chocominis', message: "22 for 22 – also known as 22 ways to bribe you to share dessert with me. 🍫😊" },
+        { id: 'birthday_card', name: '17. Your Birthday Card', message: "My handwriting sucks but my love doesn’t. This is straight from my chaotic brain to you. 💌💝" },
+        { id: 'posca_markers', name: '18. Your Posca Markers', message: "For when you get artsy and try to turn everything into ‘our thing’. Just don’t start making graffitis on my face. 🎨🌈" },
+        { id: 'voice', name: '19. Your Voice Note', message: "Play this when you miss me yapping absolute nonsense or for whenever you miss hearing me say I love you. 🎵💝" },
+        { id: 'sup_console', name: '20. Your Gaming Console', message: "Now you can lose to me in retro games too. Losing’s a pattern now, huh? 🎮🕹️" },
+        { id: 'me_gift', name: '21. Me!', message: "The best gift is still me – your birthday, my second birthday, deal with it. ❤️" },
+        { id: 'cake', name: '22. Your Cake', message: "Don’t eat it all before I get my share. also, you still owe me frosting on my nose. 🎂🕯️" }
+      ];
+
+      // --- ELEMENTS ---
+      const giftSection = document.querySelector('.gift-section');
+      const videoIntro = document.getElementById('videoIntro');
+      const birthdayVideo = document.getElementById('birthdayVideo');
+      const playPrompt = document.getElementById('playPrompt');
+      const skipBtn = document.getElementById('skipBtn');
+      const mainContent = document.getElementById('mainContent');
+      const giftModal = document.getElementById('giftModal');
+      const giftModalCloseBtn = giftModal.querySelector('.close');
+      const themeToggle = document.getElementById('themeToggle');
+      const thankYouBtn = document.getElementById('thankYouBtn');
+      const videoModal = document.getElementById('videoModal');
+      const thankYouVideo = document.getElementById('thankYouVideo');
+      const videoModalCloseBtn = videoModal.querySelector('.close');
+      const nextPucchiBtn = document.getElementById('nextPucchiBtn');
+      const pucchiIntro = document.getElementById('pucchiIntro');
+      const pucchiVideo = document.getElementById('pucchiVideo');
+      const pucchiPlayPrompt = document.getElementById('pucchiPlayPrompt');
+      const skipPucchiBtn = document.getElementById('skipPucchiBtn');
+      
+      const rickrollModal = document.getElementById('rickrollModal');
+      const rickrollModalCloseBtn = rickrollModal.querySelector('.close');
+      const secretInitialMessage = document.getElementById('secretInitialMessage');
+      const rickrollVideo = document.getElementById('rickrollVideo');
+      const qrCodeContainer = document.getElementById('qrCodeContainer');
+
+      const modalImage = document.getElementById('modalImage');
+      const giftMessageContainer = document.getElementById('giftMessageContainer');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalMessage = document.getElementById('modalMessage');
+
+      let scratchedCardsCount = 0;
+      let allCardsScratched = false;
+      let reasonsAnimationHasRun = false;
+      const reasonsSection = document.querySelector('.reasons-section');
+      const reasonItems = document.querySelectorAll('.reasons-list li');
+
+      // --- THEME ---
+      const applyTheme = (theme) => {
+        if (theme === 'dark') {
+          document.body.setAttribute('data-theme', 'dark');
+          themeToggle.innerHTML = '☀️';
+        } else {
+          document.body.removeAttribute('data-theme');
+          themeToggle.innerHTML = '🌙';
+        }
+      };
+      const toggleTheme = () => {
+        const newTheme = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('theme', newTheme);
+        applyTheme(newTheme);
+        reinitializeCanvases();
+      };
+      themeToggle.addEventListener('click', toggleTheme);
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      applyTheme(savedTheme);
+
+      // --- INITIAL VIDEO INTRO ---
+      const hideIntro = () => {
+        birthdayVideo.pause();
+        birthdayVideo.currentTime = 0;
+        videoIntro.classList.add('hidden');
+        mainContent.classList.add('visible');
+      };
+      videoIntro.addEventListener('click', () => {
+        playPrompt.style.opacity = '0';
+        birthdayVideo.muted = false; 
+        birthdayVideo.play().catch(e => {
+            console.error("Video play failed:", e);
+            hideIntro();
+        });
+      });
+      birthdayVideo.addEventListener('ended', hideIntro);
+      skipBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          hideIntro();
+      });
+
+      // --- GIFT CARD & SCRATCH LOGIC ---
+      function initScratchCard(canvas) {
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        const scratchColor = getComputedStyle(document.documentElement).getPropertyValue('--scratch-color').trim();
+        ctx.fillStyle = scratchColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        canvas.style.opacity = '1';
+        
+        const revealCard = () => {
+          canvas.style.opacity = '0';
+          setTimeout(() => { if (canvas) canvas.style.display = 'none'; }, 500);
+
+          scratchedCardsCount++;
+          if (scratchedCardsCount === gifts.length) {
+            allCardsScratched = true;
+          }
+        };
+        canvas.addEventListener('mousedown', revealCard, { once: true });
+        canvas.addEventListener('touchstart', revealCard, { once: true });
+      }
+
+      // --- MODAL LOGIC ---
+      const showGiftModal = (gift) => {
+        modalImage.src = `${gift.id}.jpg`;
+        modalImage.alt = gift.name;
+        modalTitle.textContent = gift.name;
+        modalMessage.textContent = gift.message;
+        
+        giftMessageContainer.style.display = 'block';
+        modalImage.style.display = 'none';
+        
+        giftModal.style.display = 'block';
+
+        setTimeout(() => {
+          if (giftModal.style.display === 'block') {
+            giftMessageContainer.style.display = 'none';
+            modalImage.style.display = 'block';
+          }
+        }, 30000); // 30-second delay for regular cards
+      };
+      const hideGiftModal = () => {
+        giftModal.style.display = 'none';
+        setTimeout(() => {
+          giftMessageContainer.style.display = 'block';
+          modalImage.style.display = 'none';
+        }, 300);
+      };
+
+      const showVideoModal = () => { videoModal.style.display = 'block'; };
+      const hideVideoModal = () => {
+        videoModal.style.display = 'none';
+        thankYouVideo.pause();
+        thankYouVideo.currentTime = 0;
+        nextPucchiBtn.style.display = 'none';
+      };
+      
+      const showRickrollModal = () => {
+        rickrollModal.style.display = 'block';
+        setTimeout(() => {
+          if (rickrollModal.style.display === 'block') {
+            secretInitialMessage.style.display = 'none';
+            rickrollVideo.style.display = 'block';
+            rickrollVideo.muted = true; 
+            rickrollVideo.play().then(() => {
+              rickrollVideo.muted = false;
+            }).catch(error => {
+              console.error("Rickroll video failed to play automatically:", error);
+            });
+          }
+        }, 5000); // 5-second delay for the rickroll card
+      };
+      const hideRickrollModal = () => {
+        rickrollModal.style.display = 'none';
+        rickrollVideo.pause();
+        rickrollVideo.currentTime = 0;
+        qrCodeContainer.style.display = 'none';
+        rickrollVideo.style.display = 'none';
+        secretInitialMessage.style.display = 'block';
+      };
+
+      // --- FINAL VIDEO LOGIC (pucchi.mp4) ---
+      const hidePucchiIntro = () => {
+        pucchiVideo.pause();
+        pucchiVideo.currentTime = 0;
+        pucchiIntro.classList.add('hidden');
+      };
+
+      // --- EVENT LISTENERS ---
+      giftModalCloseBtn.addEventListener('click', hideGiftModal);
+      thankYouBtn.addEventListener('click', showVideoModal);
+      videoModalCloseBtn.addEventListener('click', hideVideoModal);
+      rickrollModalCloseBtn.addEventListener('click', hideRickrollModal);
+
+      window.addEventListener('click', (e) => {
+        if (e.target === giftModal) hideGiftModal();
+        if (e.target === videoModal) hideVideoModal();
+        if (e.target === rickrollModal) hideRickrollModal();
+      });
+
+      thankYouVideo.addEventListener('ended', () => {
+        nextPucchiBtn.style.display = 'block';
+      });
+      nextPucchiBtn.addEventListener('click', () => {
+        hideVideoModal();
+        pucchiIntro.classList.remove('hidden');
+      });
+      pucchiIntro.addEventListener('click', () => {
+        pucchiPlayPrompt.style.opacity = '0';
+        pucchiVideo.muted = false;
+        pucchiVideo.play().catch(e => {
+            console.error("Pucchi video play failed:", e);
+            hidePucchiIntro();
+        });
+      });
+      pucchiVideo.addEventListener('ended', hidePucchiIntro);
+      skipPucchiBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          hidePucchiIntro();
+      });
+
+      rickrollVideo.addEventListener('ended', () => {
+        rickrollVideo.style.display = 'none';
+        qrCodeContainer.style.display = 'block';
+      });
+
+      // --- DYNAMICALLY CREATE GIFT CARDS ---
+      gifts.forEach((gift, index) => { // Added index here
+        const card = document.createElement('div');
+        card.className = 'gift-card';
+        card.innerHTML = `
+          <img src="top_secret.jpg" alt="Top Secret">
+          <p>Gift #${index + 1}</p>
+        `;
+        giftSection.appendChild(card);
+        
+        const canvas = document.createElement('canvas');
+        canvas.className = 'scratch-canvas';
+        card.appendChild(canvas);
+        initScratchCard(canvas);
+        
+        card.addEventListener('click', () => {
+          if (canvas.style.display === 'none') {
+            if (gift.id === 'playlist_qr') {
+              showRickrollModal();
+            } else {
+              showGiftModal(gift);
+            }
+          }
+        });
+      });
+      
+      // --- "Reasons" Section Animation Logic ---
+      const reasonsObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && allCardsScratched && !reasonsAnimationHasRun) {
+            reasonsAnimationHasRun = true;
+            let delay = 0;
+            reasonItems.forEach(item => {
+              setTimeout(() => {
+                item.classList.add('visible');
+              }, delay);
+              delay += 3000;
+            });
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.4 });
+      reasonsObserver.observe(reasonsSection);
+
+      // --- RESIZE LOGIC ---
+      let resizeTimeout;
+      const reinitializeCanvases = () => {
+          document.querySelectorAll('.scratch-canvas').forEach(canvas => {
+              if (canvas.style.display !== 'none') initScratchCard(canvas);
+          });
+      };
+      window.addEventListener('resize', () => {
+          clearTimeout(resizeTimeout);
+          resizeTimeout = setTimeout(reinitializeCanvases, 150);
+      });
+
+      // --- Falling Hearts Animation Script ---
+      const heartsContainer = document.getElementById('heartsContainer');
+      if (heartsContainer) {
+        for (let i = 0; i < 20; i++) {
+          const heart = document.createElement('div');
+          heart.className = 'heart';
+          heart.style.left = `${Math.random() * 100}vw`;
+          heart.style.animationDuration = `${Math.random() * 8 + 7}s`;
+          heart.style.animationDelay = `${Math.random() * 5}s`;
+          heartsContainer.appendChild(heart);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
